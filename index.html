@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Futbol Spy — Casus Oyunu</title>
+<title>Spy — Casus Oyunu (Futbol, Ünlüler, Gündem, Teknoloji, Sinema)</title>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>
   :root {
@@ -617,10 +617,10 @@
 <div class="app-shell">
   <div class="topbar">
     <div class="brand">
-      <div class="brand-logo">⚽</div>
+      <div class="brand-logo">🕵️</div>
       <div>
-        <h1>FUTBOL SPY</h1>
-        <p>Casusu bul — açık verme!</p>
+        <h1>SPY CASUS</h1>
+        <p>Futbol, Ünlüler, Gündem, Teknoloji, Sinema &amp; Dizi</p>
       </div>
     </div>
     <div class="topbar-actions">
@@ -656,8 +656,15 @@
 
 <script>
 // ============================================================================
-// FUTBOL KELİME HAVUZU (4 Kategori, 116 Kelime)
+// GENİŞ KELİME HAVUZU (10 Kategori, 296 Kelime)
 // ============================================================================
+const FOOTBALL_CATEGORIES = [
+  "Futbolcular",
+  "Kulüpler & Milli Takımlar",
+  "Stadyumlar & Turnuvalar",
+  "Futbol Terimleri & Saha İçi"
+];
+
 const DEFAULT_WORD_BANK = {
   "Futbolcular": [
     "Lionel Messi", "Cristiano Ronaldo", "Arda Güler", "Mauro Icardi",
@@ -696,6 +703,64 @@ const DEFAULT_WORD_BANK = {
     "Uzatma Dakikaları", "Seri Penaltılar", "Derbi", "Deplasman Tribünü",
     "Kontra Atak", "Tiki-Taka", "Gegenpressing", "Transfer Dönemi",
     "Bonservis", "Teknik Direktör", "Yan Hakem", "Top Toplayıcı"
+  ],
+  "Ünlüler & Müzik": [
+    "Tarkan", "Sezen Aksu", "Cem Yılmaz", "Acun Ilıcalı",
+    "Şahan Gökbakar", "Haluk Bilginer", "Kıvanç Tatlıtuğ", "Serenay Sarıkaya",
+    "Hadise", "Mustafa Sandal", "Ezhel", "Lvbel C5",
+    "Semicenk", "Mabel Matiz", "Duman", "Manga",
+    "Barış Manço", "Müslüm Gürses", "İbrahim Tatlıses", "Elon Musk",
+    "Taylor Swift", "Billie Eilish", "The Weeknd", "Rihanna",
+    "Eminem", "Shakira", "Brad Pitt", "Leonardo DiCaprio",
+    "Tom Cruise", "MrBeast", "IShowSpeed", "Nusret"
+  ],
+  "Gündem & İnternet": [
+    "Yapay Zeka (AI)", "Bitcoin / Kripto", "Enflasyon", "Sosyal Medya Fenomeni",
+    "TikTok Akımı", "YouTube Shorts", "Podcast", "E-Spor Turnuvası",
+    "Uzay Turizmi", "TOGG (Elektrikli Araç)", "İklim Değişikliği", "Deprem Çantası",
+    "Uzaktan Çalışma", "Freelance", "Kara Cuma İndirimi", "Stadyum Konseri",
+    "Festival Bileti", "Metaverse", "Deepfake", "Influencer",
+    "Canlı Yayın (Twitch / Kick)", "İndirim Kodu", "Kargo Takip", "Yurt Dışı Alışverişi",
+    "Vize Randevusu", "Erasmus", "KPSS", "YKS",
+    "Asgari Ücret", "Elektrikli Scooter"
+  ],
+  "Teknoloji & Oyun": [
+    "iPhone", "Android", "ChatGPT", "Gemini",
+    "PlayStation 5", "Nintendo Switch", "Steam", "WhatsApp",
+    "Instagram", "YouTube", "Spotify", "Netflix",
+    "Wi-Fi Şifresi", "Powerbank", "Bluetooth Kulaklık", "Akıllı Saat",
+    "Drone", "VR Gözlük", "3D Yazıcı", "QR Kod",
+    "Bulut Depolama", "Siber Güvenlik", "GTA", "EA FC / FIFA",
+    "Valorant", "League of Legends", "Minecraft", "Counter-Strike",
+    "PUBG", "Fortnite", "Red Dead Redemption", "Elden Ring"
+  ],
+  "Sinema & Dizi": [
+    "Kurtlar Vadisi", "Behzat Ç.", "Leyla ile Mecnun", "Ezel",
+    "Aşk-ı Memnu", "Avrupa Yakası", "Gibi", "Prens",
+    "Hababam Sınıfı", "G.O.R.A.", "Vizontele", "Recep İvedik",
+    "Breaking Bad", "Game of Thrones", "Stranger Things", "Squid Game",
+    "La Casa de Papel", "Peaky Blinders", "Prison Break", "Friends",
+    "The Office", "Sherlock", "Dark", "Avatar",
+    "Titanic", "Matrix", "Yüzüklerin Efendisi", "Harry Potter",
+    "Star Wars", "Oppenheimer", "Interstellar", "Örümcek Adam"
+  ],
+  "Yemek & İçecek": [
+    "İskender Kebap", "Lahmacun", "Adana Kebap", "Mantı",
+    "Baklava", "Künefe", "Çiğ Köfte", "Kokoreç",
+    "Tantuni", "Döner", "Pide", "Simit",
+    "Menemen", "Börek", "Sarma", "Kuru Fasulye",
+    "Mercimek Çorbası", "Çay", "Türk Kahvesi", "Ayran",
+    "Şalgam", "Salep", "Boza", "Pizza",
+    "Hamburger", "Sushi", "Ramen", "Dondurma"
+  ],
+  "Mekanlar & Şehirler": [
+    "İstanbul", "Ankara", "İzmir", "Antalya",
+    "Kapadokya", "Trabzon", "Gaziantep", "Bodrum",
+    "Paris", "Londra", "Roma", "Tokyo",
+    "New York", "Dubai", "Havalimanı", "Hastane",
+    "Üniversite Kampüsü", "Alışveriş Merkezi", "Kütüphane", "Spor Salonu",
+    "Halı Saha", "Kuaför", "Lunapark", "Kamp Alanı",
+    "Denizaltı", "Uzay İstasyonu"
   ]
 };
 
@@ -1905,6 +1970,11 @@ function renderOnlineRoom(app) {
       <div class="card">
         <div class="card-header">
           <span class="card-title">⚙️ Admin Maç Ayarları</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button id="onlinePresetAll" class="btn btn-secondary btn-sm" style="padding:5px 9px;font-size:0.74rem">Hepsi</button>
+            <button id="onlinePresetFutbol" class="btn btn-secondary btn-sm" style="padding:5px 9px;font-size:0.74rem">⚽ Futbol</button>
+            <button id="onlinePresetGenel" class="btn btn-secondary btn-sm" style="padding:5px 9px;font-size:0.74rem">🎬 Genel</button>
+          </div>
         </div>
         <div class="chips">${catChips}</div>
         <div class="setting-row">
@@ -1982,6 +2052,21 @@ function renderOnlineRoom(app) {
       app.querySelectorAll("[data-kick-id]").forEach(btn => {
         btn.addEventListener("click", () => adminKickGuest(btn.dataset.kickId));
       });
+      document.getElementById("onlinePresetAll").addEventListener("click", () => {
+        online.settings.categories = Object.keys(getWordBank());
+        playBeep(560, 0.05);
+        broadcastOnlineState();
+      });
+      document.getElementById("onlinePresetFutbol").addEventListener("click", () => {
+        online.settings.categories = [...FOOTBALL_CATEGORIES];
+        playBeep(560, 0.05);
+        broadcastOnlineState();
+      });
+      document.getElementById("onlinePresetGenel").addEventListener("click", () => {
+        online.settings.categories = Object.keys(DEFAULT_WORD_BANK).filter(c => !FOOTBALL_CATEGORIES.includes(c));
+        playBeep(560, 0.05);
+        broadcastOnlineState();
+      });
       app.querySelectorAll("[data-online-cat]").forEach(chip => {
         chip.addEventListener("click", () => {
           const cat = chip.dataset.onlineCat;
@@ -2043,8 +2128,8 @@ function renderOnlineRoom(app) {
         `;
       } else {
         inner = `
-          <div class="secret-eyebrow">GİZLİ FUTBOL KELİMESİ</div>
-          <div class="secret-main">⚽ ${esc(r.word || "")}</div>
+          <div class="secret-eyebrow">GİZLİ KELİME</div>
+          <div class="secret-main">🎯 ${esc(r.word || "")}</div>
           <div class="secret-sub">Kategori: <strong>${esc(r.category || "")}</strong></div>
         `;
       }
@@ -2174,7 +2259,7 @@ function renderOnlineRoom(app) {
         <div class="info-banner"><strong>${esc(rev.outcome)}</strong></div>
         <div class="secret-card open" style="cursor:default;min-height:170px">
           <div class="secret-eyebrow">GİZLİ KELİME (${esc(rev.category)})</div>
-          <div class="secret-main">⚽ ${esc(rev.word)}</div>
+          <div class="secret-main">🎯 ${esc(rev.word)}</div>
           <div class="secret-sub" style="color:#fca5a5;font-weight:700;margin-top:10px">
             🕵️ Casus: ${esc(rev.spies.join(", "))}
           </div>
@@ -2251,16 +2336,21 @@ function renderSetup(app) {
 
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Futbol Kategorileri</span>
+        <span class="card-title">Kategoriler</span>
         <span class="pill">${totalSelected} Kelime</span>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+        <button id="setupPresetAll" class="btn btn-secondary btn-sm" style="padding:6px 10px;font-size:0.76rem">Hepsi</button>
+        <button id="setupPresetFutbol" class="btn btn-secondary btn-sm" style="padding:6px 10px;font-size:0.76rem">⚽ Sadece Futbol</button>
+        <button id="setupPresetGenel" class="btn btn-secondary btn-sm" style="padding:6px 10px;font-size:0.76rem">🎬 Futbol Dışı</button>
       </div>
       <div class="chips">${catChips}</div>
       ${!isMulti ? `
       <div class="input-row" style="margin-bottom:0">
-        <input id="customWordInput" type="text" maxlength="32" placeholder="Kendi futbol kelimeni ekle..." />
+        <input id="customWordInput" type="text" maxlength="32" placeholder="Kendi özel kelimeni ekle..." />
         <button id="addCustomWordBtn" class="btn btn-secondary btn-sm">Ekle</button>
       </div>
-      ` : `<p class="muted-note" style="margin-top:0">Çevrimdışı link modunda yerleşik 4 futbol kategorisi kullanılır.</p>`}
+      ` : `<p class="muted-note" style="margin-top:0">Çevrimdışı link modunda yerleşik 10 kategori kullanılır.</p>`}
     </div>
 
     <div class="card">
@@ -2335,6 +2425,21 @@ function renderSetup(app) {
     render();
   });
 
+  document.getElementById("setupPresetAll").addEventListener("click", () => {
+    state.selectedCats = Object.keys(getWordBank());
+    playBeep(560, 0.05);
+    render();
+  });
+  document.getElementById("setupPresetFutbol").addEventListener("click", () => {
+    state.selectedCats = [...FOOTBALL_CATEGORIES];
+    playBeep(560, 0.05);
+    render();
+  });
+  document.getElementById("setupPresetGenel").addEventListener("click", () => {
+    state.selectedCats = Object.keys(DEFAULT_WORD_BANK).filter(c => !FOOTBALL_CATEGORIES.includes(c));
+    playBeep(560, 0.05);
+    render();
+  });
   app.querySelectorAll("[data-cat]").forEach(chip => {
     chip.addEventListener("click", () => {
       const cat = chip.dataset.cat;
@@ -2419,8 +2524,8 @@ function renderPass(app) {
       `;
     } else {
       cardContent = `
-        <div class="secret-eyebrow">GİZLİ FUTBOL KELİMESİ</div>
-        <div class="secret-main">⚽ ${esc(state.currentWord)}</div>
+        <div class="secret-eyebrow">GİZLİ KELİME</div>
+        <div class="secret-main">🎯 ${esc(state.currentWord)}</div>
         <div class="secret-sub">Kategori: <strong>${esc(state.currentCat)}</strong></div>
       `;
     }
@@ -2641,7 +2746,7 @@ function renderResult(app) {
       <div class="info-banner"><strong>${esc(outcomeText)}</strong></div>
       <div class="secret-card open" style="cursor:default;min-height:175px">
         <div class="secret-eyebrow">GİZLİ KELİME (${esc(state.currentCat)})</div>
-        <div class="secret-main">⚽ ${esc(state.currentWord)}</div>
+        <div class="secret-main">🎯 ${esc(state.currentWord)}</div>
         <div class="secret-sub" style="color:#fca5a5;font-weight:700;margin-top:12px">
           🕵️ Casus: ${esc(spyNames.join(", "))}
         </div>
@@ -2721,7 +2826,7 @@ function renderMultiSeat(app) {
       } else {
         inner = `
           <div class="secret-eyebrow">${esc(myName)} — GİZLİ KELİME</div>
-          <div class="secret-main">⚽ ${esc(state.currentWord)}</div>
+          <div class="secret-main">🎯 ${esc(state.currentWord)}</div>
           <div class="secret-sub">Kategori: <strong>${esc(state.currentCat)}</strong></div>
         `;
       }
