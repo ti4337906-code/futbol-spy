@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Futbol Spy — Casus Oyunu</title>
+<style>
+  :root {
+    --bg: #07120d;
+    --bg-grad: #0f291c;
+    --surface: #102119;
+    --surface-2: #172e23;
+    --surface-3: #1e3b2d;
+    --accent: #22c55e;
+    --accent-hover: #16a34a;
+    --accent-soft: rgba(34, 197, 94, 0.16);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.16);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.16);
+    --text: #ecfdf5;
+    --muted: #86efac;
+    --muted-2: #94a3b8;
+    --border: rgba(34, 197, 94, 0.22);
+    --radius: 16px;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top center, var(--bg-grad) 0%, var(--bg) 68%);
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    padding: 16px 14px 40px;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #22c55e, #15803d);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    box-shadow: 0 6px 16px rgba(34, 197, 94, 0.3);
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    color: var(--text);
+  }
+
+  .brand p {
+    font-size: 0.78rem;
+    color: var(--muted);
+    opacity: 0.85;
+  }
+
+  .topbar-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.08s ease;
+  }
+
+  .icon-btn:active { transform: scale(0.95); }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 5px;
+    margin-bottom: 14px;
+  }
+
+  .mode-tab {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 8px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted-2);
+    transition: all 0.18s ease;
+  }
+
+  .mode-tab.active {
+    background: var(--accent);
+    color: #052e16;
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.25);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+
+  .card-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #bbf7d0;
+  }
+
+  .pill {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--muted);
+  }
+
+  .pill-warn {
+    background: var(--warn-soft);
+    color: #fde68a;
+  }
+
+  .pill-danger {
+    background: var(--danger-soft);
+    color: #fca5a5;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  input[type="text"], select {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+  }
+
+  input[type="text"]:focus, select:focus {
+    border-color: var(--accent);
+  }
+
+  .btn {
+    width: 100%;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+  }
+
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #052e16; }
+  .btn-primary:hover:not(:disabled) { background: #34d399; }
+  .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-warn { background: var(--warn); color: #1c1917; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { width: auto; padding: 9px 14px; font-size: 0.85rem; }
+
+  .btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .player-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .player-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .player-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--surface-3);
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .del-btn {
+    width: 36px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    background: var(--danger-soft);
+    color: #fca5a5;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .chip {
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: #d1fae5;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s ease;
+  }
+
+  .chip.active {
+    background: var(--accent);
+    color: #052e16;
+    border-color: var(--accent);
+    font-weight: 800;
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 0.92rem;
+  }
+
+  .setting-row:first-of-type { border-top: none; }
+  .setting-row select { width: auto; min-width: 128px; }
+
+  .switch {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: var(--surface-3);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: 0.2s;
+    border: 1px solid var(--border);
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+  .switch input:checked + .slider { background: var(--accent); border-color: var(--accent); }
+  .switch input:checked + .slider::before { transform: translateX(20px); background: #052e16; }
+
+  /* 3D Flip Secret Card */
+  .secret-card {
+    position: relative;
+    width: 100%;
+    min-height: 220px;
+    border-radius: 18px;
+    padding: 26px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    background: linear-gradient(145deg, #133122, #0b1c14);
+    border: 2px dashed rgba(34, 197, 94, 0.55);
+    transition: transform 0.22s ease, border-color 0.2s ease, background 0.2s ease;
+    margin: 12px 0;
+  }
+
+  .secret-card.open {
+    border-style: solid;
+    border-color: var(--accent);
+    background: linear-gradient(145deg, #14532d, #0b2416);
+  }
+
+  .secret-card.open.is-spy {
+    border-color: var(--danger);
+    background: linear-gradient(145deg, #5c1111, #230808);
+  }
+
+  .secret-eyebrow {
+    font-size: 0.78rem;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  .secret-card.open.is-spy .secret-eyebrow { color: #fca5a5; }
+
+  .secret-main {
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.2;
+    word-break: break-word;
+  }
+
+  .secret-sub {
+    margin-top: 10px;
+    font-size: 0.88rem;
+    color: #bbf7d0;
+    max-width: 92%;
+  }
+
+  .secret-card.open.is-spy .secret-sub { color: #fecaca; }
+
+  .progress-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--surface-3);
+  }
+
+  .dot.done { background: var(--accent); }
+  .dot.current { background: var(--warn); transform: scale(1.25); }
+
+  .timer-display {
+    text-align: center;
+    font-size: 3rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin: 6px 0 10px;
+  }
+
+  .timer-display.low {
+    color: var(--danger);
+    animation: pulse 1s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+  }
+
+  .info-banner {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 14px;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #d1fae5;
+    margin-bottom: 12px;
+  }
+
+  .suspect-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .suspect-btn {
+    padding: 12px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s ease;
+  }
+
+  .suspect-btn.marked {
+    border-color: var(--warn);
+    background: var(--warn-soft);
+    color: #fde68a;
+  }
+
+  .suspect-btn.accused {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+    color: #fecaca;
+  }
+
+  .share-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .room-code-big {
+    font-size: 1.8rem;
+    font-weight: 900;
+    letter-spacing: 5px;
+    color: var(--accent);
+    text-align: center;
+    margin: 4px 0 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .muted-note {
+    font-size: 0.8rem;
+    color: var(--muted-2);
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%) translateY(90px);
+    background: #052e16;
+    color: #ecfdf5;
+    border: 1px solid var(--accent);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    transition: transform 0.25s ease;
+    z-index: 100;
+    max-width: 90vw;
+    text-align: center;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.error { background: #450a0a; border-color: var(--danger); color: #fecaca; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 90;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal-box {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .modal-box h3 { font-size: 1.08rem; color: #bbf7d0; margin-bottom: 10px; }
+  .modal-box p, .modal-box li { font-size: 0.88rem; color: #d1fae5; margin-bottom: 8px; }
+  .modal-box ul { padding-left: 18px; margin-bottom: 12px; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-logo">⚽</div>
+      <div>
+        <h1>FUTBOL SPY</h1>
+        <p>Casusu bul — açık verme!</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="soundBtn" class="icon-btn" title="Ses Aç/Kapat" aria-label="Ses Aç/Kapat">🔊</button>
+      <button id="rulesBtn" class="icon-btn" title="Nasıl Oynanır?" aria-label="Nasıl Oynanır?">❓</button>
+    </div>
+  </div>
+
+  <div id="modeTabs" class="mode-tabs">
+    <button id="tabSingle" class="mode-tab active">📱 Tek Telefon (El Elden)</button>
+    <button id="tabMulti" class="mode-tab">🔗 Çoklu Telefon (Link)</button>
+  </div>
+
+  <main id="app"></main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<div id="rulesModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3>⚽ Futbol Spy Nasıl Oynanır?</h3>
+    <ul>
+      <li><strong>Herkese aynı futbol kelimesi</strong> verilir, sadece <strong>Casus</strong> kelimeyi bilmez.</li>
+      <li>Sırayla birbirinize kelimeyi açık etmeden dolaylı sorular sorun (örn. <em>"Şampiyonlar Ligi'nde sık görür müyüz?"</em>).</li>
+      <li><strong>Takımın amacı:</strong> Süre bitmeden Casus'u oylayıp yakalamak.</li>
+      <li><strong>Casus'un amacı:</strong> Belli etmeden kelimeyi tahmin etmek veya oylamadan kurtulmak.</li>
+      <li><strong>Çoklu Telefon (Link) Modu:</strong> Sunucu gerekmez! Oda linkini WhatsApp'tan gönder; herkes kendi telefonunda kendi ismine dokunup rolünü görür.</li>
+    </ul>
+    <button id="closeRulesBtn" class="btn btn-primary">Anladım</button>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// FUTBOL KELİME HAVUZU (4 Kategori, 116 Kelime)
+// ============================================================================
+const DEFAULT_WORD_BANK = {
+  "Futbolcular": [
+    "Lionel Messi", "Cristiano Ronaldo", "Arda Güler", "Mauro Icardi",
+    "Victor Osimhen", "Hakan Çalhanoğlu", "Kenan Yıldız", "Kylian Mbappé",
+    "Erling Haaland", "Jude Bellingham", "Lamine Yamal", "Vinicius Jr.",
+    "Neymar", "Mohamed Salah", "Robert Lewandowski", "Luka Modrić",
+    "Kevin De Bruyne", "Toni Kroos", "Fernando Muslera", "Edin Džeko",
+    "Dušan Tadić", "Rafa Silva", "Semih Kılıçsoy", "Barış Alper Yılmaz",
+    "Kerem Aktürkoğlu", "Ferdi Kadıoğlu", "Alex de Souza", "Gheorghe Hagi",
+    "Sergen Yalçın", "Ronaldinho", "Zinedine Zidane", "Diego Maradona",
+    "Pelé", "Zlatan Ibrahimović", "Gianluigi Buffon", "Manuel Neuer"
+  ],
+  "Kulüpler & Milli Takımlar": [
+    "Galatasaray", "Fenerbahçe", "Beşiktaş", "Trabzonspor",
+    "Real Madrid", "Barcelona", "Manchester City", "Manchester United",
+    "Liverpool", "Arsenal", "Chelsea", "Bayern Münih",
+    "Borussia Dortmund", "Paris Saint-Germain", "Juventus", "AC Milan",
+    "Inter", "Napoli", "Atlético Madrid", "Ajax",
+    "Benfica", "Porto", "A Milli Takım (Türkiye)", "Brezilya Milli Takımı",
+    "Arjantin Milli Takımı", "Fransa Milli Takımı", "İspanya Milli Takımı", "Almanya Milli Takımı"
+  ],
+  "Stadyumlar & Turnuvalar": [
+    "RAMS Park (Ali Sami Yen)", "Ülker Stadyumu (Kadıköy)", "Tüpraş Stadyumu (Dolmabahçe)",
+    "Papara Park", "Atatürk Olimpiyat Stadyumu", "Santiago Bernabéu",
+    "Camp Nou", "Old Trafford", "Anfield", "San Siro",
+    "Wembley", "Allianz Arena", "Signal Iduna Park", "Maracanã",
+    "Şampiyonlar Ligi", "Süper Lig", "Dünya Kupası", "Avrupa Şampiyonası (EURO)",
+    "UEFA Avrupa Ligi", "UEFA Konferans Ligi", "Premier Lig", "La Liga",
+    "Serie A", "Ziraat Türkiye Kupası"
+  ],
+  "Futbol Terimleri & Saha İçi": [
+    "Ofsayt", "Penaltı", "VAR Odası", "Kırmızı Kart",
+    "Röveşata", "Panenka", "Hat-trick", "Korner",
+    "Taç Atışı", "Frikik", "Baraj", "Kaleci Eldiveni",
+    "Krampon", "Kaptanlık Pazubandı", "Yedek Kulübesi", "Soyunma Odası",
+    "Uzatma Dakikaları", "Seri Penaltılar", "Derbi", "Deplasman Tribünü",
+    "Kontra Atak", "Tiki-Taka", "Gegenpressing", "Transfer Dönemi",
+    "Bonservis", "Teknik Direktör", "Yan Hakem", "Top Toplayıcı"
+  ]
+};
+
+// ============================================================================
+// SES EFEKTLERİ (Web Audio API — Sıfır Harici Dosya)
+// ============================================================================
+let soundEnabled = true;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!soundEnabled) return null;
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playBeep(freq = 520, duration = 0.08, type = "sine", vol = 0.08) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  } catch (e) {}
+}
+
+function playWhistle() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(2600, now);
+    osc.frequency.linearRampToValueAtTime(2950, now + 0.12);
+    osc.frequency.linearRampToValueAtTime(2550, now + 0.25);
+    osc.frequency.linearRampToValueAtTime(2880, now + 0.45);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.56);
+  } catch (e) {}
+}
+
+// ============================================================================
+// DETERMİNİSTİK PRNG (Çoklu Telefon Link Modu İçin Sunucusuz Senkronizasyon)
+// ============================================================================
+function hashString(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function generateRoomCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < 6; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
+
+// ============================================================================
+// UYGULAMA DURUMU
+// ============================================================================
+function loadSaved(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function saveData(key, val) {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch (e) {}
+}
+
+const state = {
+  mode: "single", // "single" | "multi"
+  screen: "setup", // "setup" | "pass" | "play" | "vote" | "result" | "multi-seat"
+  players: loadSaved("fspy_players", ["Ali", "Mehmet", "Can", "Ece"]),
+  customWords: loadSaved("fspy_custom_words", []),
+  selectedCats: Object.keys(DEFAULT_WORD_BANK),
+  spyCount: 1,
+  durationSec: 300,
+  spyHint: true,
+  roundNum: 1,
+  usedWords: [],
+  // Aktif tur verisi
+  roomCode: generateRoomCode(),
+  currentWord: "",
+  currentCat: "",
+  spyIndices: [],
+  starterIndex: 0,
+  // Tek telefon kart dağıtımı
+  passIndex: 0,
+  cardOpen: false,
+  // Sayaç & şüpheliler
+  remainingSec: 300,
+  timerRunning: false,
+  markedSuspects: {},
+  accusedIndex: null,
+  spyGuessedCorrect: false,
+  // Çoklu telefon seçili koltuk
+  selectedSeat: null,
+  seatCardOpen: false
+};
+
+let timerHandle = null;
+let toastHandle = null;
+
+function showToast(msg, isError = false) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = "toast show" + (isError ? " error" : "");
+  clearTimeout(toastHandle);
+  toastHandle = setTimeout(() => { el.className = "toast"; }, 2800);
+}
+
+function getWordBank() {
+  const bank = {};
+  for (const [k, v] of Object.entries(DEFAULT_WORD_BANK)) {
+    bank[k] = v;
+  }
+  if (state.customWords.length > 0) {
+    bank["Özel Kelimelerim"] = state.customWords;
+  }
+  return bank;
+}
+
+function stopTimer() {
+  if (timerHandle) {
+    clearInterval(timerHandle);
+    timerHandle = null;
+  }
+  state.timerRunning = false;
+}
+
+function startTimer() {
+  stopTimer();
+  state.timerRunning = true;
+  timerHandle = setInterval(() => {
+    if (state.remainingSec > 0) {
+      state.remainingSec -= 1;
+      const tEl = document.getElementById("timerVal");
+      if (tEl) {
+        tEl.textContent = fmtTime(state.remainingSec);
+        tEl.className = "timer-display" + (state.remainingSec <= 30 ? " low" : "");
+      }
+      if (state.remainingSec === 0) {
+        stopTimer();
+        playWhistle();
+        showToast("⏰ Süre doldu! Oylama zamanı!");
+        render();
+      }
+    }
+  }, 1000);
+}
+
+function fmtTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function copyText(text, successMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(
+      () => showToast(successMsg),
+      () => fallbackCopy(text, successMsg)
+    );
+  } else {
+    fallbackCopy(text, successMsg);
+  }
+}
+
+function fallbackCopy(text, successMsg) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast(successMsg);
+  } catch (e) {
+    showToast("Kopyalama desteklenmiyor, kodu elle paylaşabilirsin.", true);
+  }
+}
+
+// ============================================================================
+// TUR HESAPLAMA (Tek Telefon & Çoklu Telefon Deterministik)
+// ============================================================================
+function buildPool(cats) {
+  const bank = getWordBank();
+  const valid = cats.filter(c => bank[c] && bank[c].length > 0);
+  const useCats = valid.length ? valid : Object.keys(DEFAULT_WORD_BANK);
+  const pool = [];
+  for (const c of useCats) {
+    for (const w of bank[c]) {
+      pool.push({ cat: c, word: w });
+    }
+  }
+  return pool;
+}
+
+function startSingleRound() {
+  const cleanPlayers = state.players.map((p, i) => p.trim() || `Oyuncu ${i + 1}`);
+  if (cleanPlayers.length < 3) {
+    showToast("Başlamak için en az 3 oyuncu gerekli!", true);
+    return;
+  }
+  state.players = cleanPlayers;
+  saveData("fspy_players", state.players);
+
+  const pool = buildPool(state.selectedCats);
+  let fresh = pool.filter(item => !state.usedWords.includes(item.word));
+  if (fresh.length === 0) {
+    state.usedWords = [];
+    fresh = pool;
+  }
+  const chosen = fresh[Math.floor(Math.random() * fresh.length)];
+  state.usedWords.push(chosen.word);
+
+  const maxSpies = Math.max(1, Math.floor((cleanPlayers.length - 1) / 2));
+  const sc = Math.min(state.spyCount, maxSpies);
+  const indices = cleanPlayers.map((_, i) => i);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+
+  state.currentWord = chosen.word;
+  state.currentCat = chosen.cat;
+  state.spyIndices = indices.slice(0, sc);
+  state.starterIndex = Math.floor(Math.random() * cleanPlayers.length);
+  state.passIndex = 0;
+  state.cardOpen = false;
+  state.remainingSec = state.durationSec;
+  state.markedSuspects = {};
+  state.accusedIndex = null;
+  state.spyGuessedCorrect = false;
+  state.screen = "pass";
+  stopTimer();
+  playBeep(660, 0.1);
+  render();
+}
+
+function computeMultiRound(code, roundNum, players, cats, spyCount) {
+  const seedStr = `FUTBOL_SPY_V1|${code.toUpperCase()}|R${roundNum}|P${players.length}|C${cats.join(",")}`;
+  const rng = mulberry32(hashString(seedStr));
+  const pool = buildPool(cats);
+  const chosen = pool[Math.floor(rng() * pool.length)];
+
+  const maxSpies = Math.max(1, Math.floor((players.length - 1) / 2));
+  const sc = Math.min(spyCount, maxSpies);
+  const indices = players.map((_, i) => i);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  const starterIndex = Math.floor(rng() * players.length);
+  return {
+    word: chosen.word,
+    cat: chosen.cat,
+    spyIndices: indices.slice(0, sc),
+    starterIndex
+  };
+}
+
+function buildShareHash() {
+  const payload = {
+    c: state.roomCode,
+    r: state.roundNum,
+    p: state.players,
+    k: state.selectedCats.filter(c => DEFAULT_WORD_BANK[c]),
+    s: state.spyCount,
+    h: state.spyHint ? 1 : 0,
+    d: state.durationSec
+  };
+  const json = JSON.stringify(payload);
+  const encoded = btoa(unescape(encodeURIComponent(json)));
+  return "#room=" + encoded;
+}
+
+function tryLoadFromHash() {
+  const hash = window.location.hash || "";
+  if (!hash.startsWith("#room=")) return false;
+  try {
+    const encoded = hash.slice(6);
+    const json = decodeURIComponent(escape(atob(encoded)));
+    const payload = JSON.parse(json);
+    if (!payload || !payload.c || !Array.isArray(payload.p) || payload.p.length < 3) {
+      return false;
+    }
+    state.mode = "multi";
+    state.roomCode = String(payload.c).toUpperCase();
+    state.roundNum = Number(payload.r) || 1;
+    state.players = payload.p.slice(0, 12).map(x => String(x).slice(0, 20));
+    state.selectedCats = Array.isArray(payload.k) && payload.k.length
+      ? payload.k.filter(c => DEFAULT_WORD_BANK[c])
+      : Object.keys(DEFAULT_WORD_BANK);
+    state.spyCount = Number(payload.s) || 1;
+    state.spyHint = Boolean(payload.h);
+    state.durationSec = Number(payload.d) || 300;
+    applyMultiState();
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function applyMultiState() {
+  const res = computeMultiRound(
+    state.roomCode,
+    state.roundNum,
+    state.players,
+    state.selectedCats,
+    state.spyCount
+  );
+  state.currentWord = res.word;
+  state.currentCat = res.cat;
+  state.spyIndices = res.spyIndices;
+  state.starterIndex = res.starterIndex;
+  state.selectedSeat = null;
+  state.seatCardOpen = false;
+  state.remainingSec = state.durationSec;
+  state.screen = "multi-seat";
+  stopTimer();
+}
+
+function startMultiHost() {
+  const cleanPlayers = state.players.map((p, i) => p.trim() || `Oyuncu ${i + 1}`);
+  if (cleanPlayers.length < 3) {
+    showToast("En az 3 oyuncu eklemelisin!", true);
+    return;
+  }
+  state.players = cleanPlayers;
+  saveData("fspy_players", state.players);
+  state.roomCode = generateRoomCode();
+  state.roundNum = 1;
+  applyMultiState();
+  try {
+    history.replaceState(null, "", buildShareHash());
+  } catch (e) {}
+  playBeep(660, 0.1);
+  render();
+}
+
+// ============================================================================
+// EKRAN ÇİZİMİ
+// ============================================================================
+function render() {
+  const app = document.getElementById("app");
+  const modeTabs = document.getElementById("modeTabs");
+  const tabSingle = document.getElementById("tabSingle");
+  const tabMulti = document.getElementById("tabMulti");
+
+  tabSingle.className = "mode-tab" + (state.mode === "single" ? " active" : "");
+  tabMulti.className = "mode-tab" + (state.mode === "multi" ? " active" : "");
+  modeTabs.className = state.screen === "setup" ? "mode-tabs" : "mode-tabs hidden";
+
+  if (state.screen === "setup") {
+    renderSetup(app);
+  } else if (state.screen === "pass") {
+    renderPass(app);
+  } else if (state.screen === "play") {
+    renderPlay(app);
+  } else if (state.screen === "vote") {
+    renderVote(app);
+  } else if (state.screen === "result") {
+    renderResult(app);
+  } else if (state.screen === "multi-seat") {
+    renderMultiSeat(app);
+  }
+}
+
+function renderSetup(app) {
+  const bank = getWordBank();
+  const catKeys = Object.keys(bank);
+  const totalSelected = state.selectedCats.reduce((sum, c) => sum + (bank[c] ? bank[c].length : 0), 0);
+
+  const playerRows = state.players.map((name, idx) => `
+    <div class="player-row">
+      <div class="player-num">${idx + 1}</div>
+      <input type="text" maxlength="20" data-player-idx="${idx}" value="${esc(name)}" placeholder="Oyuncu ${idx + 1}" />
+      ${state.players.length > 3 ? `<button class="del-btn" data-del-player="${idx}" title="Oyuncuyu Sil">×</button>` : ""}
+    </div>
+  `).join("");
+
+  const catChips = catKeys.map(c => {
+    const active = state.selectedCats.includes(c) ? "active" : "";
+    return `<div class="chip ${active}" data-cat="${esc(c)}">${esc(c)} (${bank[c].length})</div>`;
+  }).join("");
+
+  const maxSpies = Math.max(1, Math.floor((state.players.length - 1) / 2));
+  if (state.spyCount > maxSpies) state.spyCount = maxSpies;
+
+  const isMulti = state.mode === "multi";
+
+  app.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Oyuncular</span>
+        <span class="pill">${state.players.length} Kişi</span>
+      </div>
+      <div class="player-list">${playerRows}</div>
+      <div class="btn-grid">
+        <button id="addPlayerBtn" class="btn btn-secondary" ${state.players.length >= 12 ? "disabled" : ""}>+ Oyuncu Ekle</button>
+        <button id="shufflePlayersBtn" class="btn btn-secondary">🔀 Sırayı Karıştır</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Futbol Kategorileri</span>
+        <span class="pill">${totalSelected} Kelime</span>
+      </div>
+      <div class="chips">${catChips}</div>
+      ${!isMulti ? `
+      <div class="input-row" style="margin-bottom:0">
+        <input id="customWordInput" type="text" maxlength="32" placeholder="Kendi futbol kelimeni ekle..." />
+        <button id="addCustomWordBtn" class="btn btn-secondary btn-sm">Ekle</button>
+      </div>
+      ` : `<p class="muted-note" style="margin-top:0">Çoklu telefon link modunda yerleşik 4 futbol kategorisi kullanılır.</p>`}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Maç Ayarları</span>
+      </div>
+      <div class="setting-row">
+        <span>🕵️ Casus Sayısı</span>
+        <select id="spyCountSelect">
+          <option value="1" ${state.spyCount === 1 ? "selected" : ""}>1 Casus</option>
+          ${maxSpies >= 2 ? `<option value="2" ${state.spyCount === 2 ? "selected" : ""}>2 Casus</option>` : ""}
+          ${maxSpies >= 3 ? `<option value="3" ${state.spyCount === 3 ? "selected" : ""}>3 Casus</option>` : ""}
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>⏱️ Tur Süresi</span>
+        <select id="durationSelect">
+          <option value="180" ${state.durationSec === 180 ? "selected" : ""}>3 Dakika</option>
+          <option value="300" ${state.durationSec === 300 ? "selected" : ""}>5 Dakika</option>
+          <option value="420" ${state.durationSec === 420 ? "selected" : ""}>7 Dakika</option>
+          <option value="600" ${state.durationSec === 600 ? "selected" : ""}>10 Dakika</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>📌 Casus Kategoriyi Görsün</span>
+        <label class="switch">
+          <input id="spyHintToggle" type="checkbox" ${state.spyHint ? "checked" : ""} />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <button id="startBtn" class="btn btn-primary" style="font-size:1.05rem;padding:15px">
+      ${isMulti ? "🔗 Oda Oluştur & Link Al" : "⚽ Oyunu Başlat"}
+    </button>
+  `;
+
+  app.querySelectorAll("[data-player-idx]").forEach(inp => {
+    inp.addEventListener("input", e => {
+      const idx = Number(e.target.dataset.playerIdx);
+      state.players[idx] = e.target.value;
+      saveData("fspy_players", state.players);
+    });
+  });
+
+  app.querySelectorAll("[data-del-player]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.delPlayer);
+      state.players.splice(idx, 1);
+      saveData("fspy_players", state.players);
+      playBeep(360, 0.06);
+      render();
+    });
+  });
+
+  document.getElementById("addPlayerBtn").addEventListener("click", () => {
+    if (state.players.length < 12) {
+      state.players.push(`Oyuncu ${state.players.length + 1}`);
+      saveData("fspy_players", state.players);
+      playBeep(540, 0.06);
+      render();
+    }
+  });
+
+  document.getElementById("shufflePlayersBtn").addEventListener("click", () => {
+    for (let i = state.players.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [state.players[i], state.players[j]] = [state.players[j], state.players[i]];
+    }
+    saveData("fspy_players", state.players);
+    playBeep(600, 0.06);
+    render();
+  });
+
+  app.querySelectorAll("[data-cat]").forEach(chip => {
+    chip.addEventListener("click", () => {
+      const cat = chip.dataset.cat;
+      if (state.selectedCats.includes(cat)) {
+        if (state.selectedCats.length === 1) {
+          showToast("En az 1 kategori seçili olmalı!", true);
+          return;
+        }
+        state.selectedCats = state.selectedCats.filter(c => c !== cat);
+      } else {
+        state.selectedCats.push(cat);
+      }
+      playBeep(500, 0.05);
+      render();
+    });
+  });
+
+  const addCustomBtn = document.getElementById("addCustomWordBtn");
+  if (addCustomBtn) {
+    const customInput = document.getElementById("customWordInput");
+    const addWord = () => {
+      const w = customInput.value.trim();
+      if (!w) return;
+      if (!state.customWords.includes(w)) {
+        state.customWords.push(w);
+        saveData("fspy_custom_words", state.customWords);
+        if (!state.selectedCats.includes("Özel Kelimelerim")) {
+          state.selectedCats.push("Özel Kelimelerim");
+        }
+        showToast(`"${w}" havuza eklendi!`);
+        playBeep(680, 0.07);
+        render();
+      } else {
+        showToast("Bu kelime zaten ekli.", true);
+      }
+    };
+    addCustomBtn.addEventListener("click", addWord);
+    customInput.addEventListener("keydown", e => { if (e.key === "Enter") addWord(); });
+  }
+
+  document.getElementById("spyCountSelect").addEventListener("change", e => {
+    state.spyCount = Number(e.target.value);
+  });
+  document.getElementById("durationSelect").addEventListener("change", e => {
+    state.durationSec = Number(e.target.value);
+  });
+  document.getElementById("spyHintToggle").addEventListener("change", e => {
+    state.spyHint = e.target.checked;
+  });
+
+  document.getElementById("startBtn").addEventListener("click", () => {
+    if (state.mode === "multi") {
+      startMultiHost();
+    } else {
+      startSingleRound();
+    }
+  });
+}
+
+function renderPass(app) {
+  const player = state.players[state.passIndex];
+  const isSpy = state.spyIndices.includes(state.passIndex);
+  const dots = state.players.map((_, i) => {
+    const cls = i < state.passIndex ? "done" : (i === state.passIndex ? "current" : "");
+    return `<div class="dot ${cls}"></div>`;
+  }).join("");
+
+  let cardContent = `
+    <div class="secret-eyebrow">Sıradaki Oyuncu</div>
+    <div class="secret-main">👤 ${esc(player)}</div>
+    <div class="secret-sub">Rolünü görmek için karta dokun</div>
+  `;
+
+  if (state.cardOpen) {
+    if (isSpy) {
+      cardContent = `
+        <div class="secret-eyebrow">SENİN ROLÜN</div>
+        <div class="secret-main">🕵️ CASUS!</div>
+        <div class="secret-sub">${state.spyHint
+          ? `İpucu — Kategori: <strong>${esc(state.currentCat)}</strong>`
+          : "İpucu kapalı. Soruları dikkatle dinleyip kelimeyi çöz!"}</div>
+      `;
+    } else {
+      cardContent = `
+        <div class="secret-eyebrow">GİZLİ FUTBOL KELİMESİ</div>
+        <div class="secret-main">⚽ ${esc(state.currentWord)}</div>
+        <div class="secret-sub">Kategori: <strong>${esc(state.currentCat)}</strong></div>
+      `;
+    }
+  }
+
+  const isLast = state.passIndex === state.players.length - 1;
+
+  app.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Kart Dağıtımı — Tur #${state.roundNum}</span>
+        <span class="pill">${state.passIndex + 1} / ${state.players.length}</span>
+      </div>
+      <div class="progress-dots">${dots}</div>
+      <div class="info-banner">
+        Telefonu <strong>${esc(player)}</strong> kişisine ver — kimse ekrana bakmasın!
+      </div>
+      <div id="secretCard" class="secret-card ${state.cardOpen ? "open" : ""} ${state.cardOpen && isSpy ? "is-spy" : ""}">
+        ${cardContent}
+      </div>
+      ${state.cardOpen ? `
+        <button id="nextPlayerBtn" class="btn btn-primary">
+          ${isLast ? "⚽ Gizle & Maçı Başlat" : "🔒 Gizle & Sıradaki Oyuncuya Geç"}
+        </button>
+      ` : `
+        <button id="revealCardBtn" class="btn btn-secondary">👁️ Kartımı Göster</button>
+      `}
+      <button id="abortPassBtn" class="btn btn-secondary" style="margin-top:8px;opacity:0.75">← Kuruluma Dön</button>
+    </div>
+  `;
+
+  const toggleOpen = () => {
+    if (!state.cardOpen) {
+      state.cardOpen = true;
+      playBeep(isSpy ? 320 : 620, 0.09);
+      render();
+    }
+  };
+  document.getElementById("secretCard").addEventListener("click", toggleOpen);
+  const revBtn = document.getElementById("revealCardBtn");
+  if (revBtn) revBtn.addEventListener("click", toggleOpen);
+
+  const nextBtn = document.getElementById("nextPlayerBtn");
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      playBeep(480, 0.07);
+      if (isLast) {
+        state.screen = "play";
+        startTimer();
+        playWhistle();
+      } else {
+        state.passIndex += 1;
+        state.cardOpen = false;
+      }
+      render();
+    });
+  }
+
+  document.getElementById("abortPassBtn").addEventListener("click", () => {
+    stopTimer();
+    state.screen = "setup";
+    render();
+  });
+}
+
+function renderPlay(app) {
+  const starter = state.players[state.starterIndex];
+  const suspects = state.players.map((p, idx) => {
+    const marked = Boolean(state.markedSuspects[idx]);
+    return `
+      <button class="suspect-btn ${marked ? "marked" : ""}" data-suspect="${idx}">
+        ${marked ? "🚩 " : "👤 "}${esc(p)}
+      </button>
+    `;
+  }).join("");
+
+  app.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Tartışma Zamanı — Tur #${state.roundNum}</span>
+        <span class="pill">${state.spyIndices.length} Casus</span>
+      </div>
+      <div class="info-banner">
+        🎙️ İlk soruyu soracak kişi: <strong>${esc(starter)}</strong>
+      </div>
+      <div id="timerVal" class="timer-display ${state.remainingSec <= 30 ? "low" : ""}">
+        ${fmtTime(state.remainingSec)}
+      </div>
+      <div class="btn-grid">
+        <button id="toggleTimerBtn" class="btn btn-secondary">
+          ${state.timerRunning ? "⏸️ Duraklat" : "▶️ Devam Et"}
+        </button>
+        <button id="addMinBtn" class="btn btn-secondary">+1 Dakika</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Şüpheli İşaretleme (İsteğe Bağlı)</span>
+      </div>
+      <p class="muted-note" style="margin-top:0;margin-bottom:8px">Şüphelendiklerinin üstüne dokunup 🚩 işareti koyabilirsin.</p>
+      <div class="suspect-grid">${suspects}</div>
+    </div>
+
+    <div class="btn-grid">
+      <button id="goVoteBtn" class="btn btn-warn">🗳️ Oylamaya Geç</button>
+      <button id="directRevealBtn" class="btn btn-danger">🔍 Casusu Açıkla</button>
+    </div>
+  `;
+
+  document.getElementById("toggleTimerBtn").addEventListener("click", () => {
+    if (state.timerRunning) {
+      stopTimer();
+    } else {
+      startTimer();
+    }
+    playBeep(500, 0.06);
+    render();
+  });
+
+  document.getElementById("addMinBtn").addEventListener("click", () => {
+    state.remainingSec += 60;
+    playBeep(640, 0.06);
+    render();
+  });
+
+  app.querySelectorAll("[data-suspect]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.suspect);
+      state.markedSuspects[idx] = !state.markedSuspects[idx];
+      playBeep(440, 0.05);
+      render();
+    });
+  });
+
+  document.getElementById("goVoteBtn").addEventListener("click", () => {
+    stopTimer();
+    state.screen = "vote";
+    playBeep(580, 0.08);
+    render();
+  });
+
+  document.getElementById("directRevealBtn").addEventListener("click", () => {
+    stopTimer();
+    state.accusedIndex = null;
+    state.screen = "result";
+    playWhistle();
+    render();
+  });
+}
+
+function renderVote(app) {
+  const buttons = state.players.map((p, idx) => `
+    <button class="suspect-btn ${state.accusedIndex === idx ? "accused" : ""}" data-accuse="${idx}">
+      ${state.accusedIndex === idx ? "🎯 " : ""}${esc(p)}
+    </button>
+  `).join("");
+
+  app.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🗳️ Kimi Suçluyorsunuz?</span>
+      </div>
+      <p class="muted-note" style="margin-top:0;margin-bottom:10px">
+        Grupça en çok oyu alan oyuncuyu seçip sonucu görün.
+      </p>
+      <div class="suspect-grid">${buttons}</div>
+      <div class="btn-grid" style="margin-top:14px">
+        <button id="backPlayBtn" class="btn btn-secondary">← Tartışmaya Dön</button>
+        <button id="confirmVoteBtn" class="btn btn-danger" ${state.accusedIndex === null ? "disabled" : ""}>Sonucu Açıkla</button>
+      </div>
+    </div>
+  `;
+
+  app.querySelectorAll("[data-accuse]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.accusedIndex = Number(btn.dataset.accuse);
+      playBeep(520, 0.06);
+      render();
+    });
+  });
+
+  document.getElementById("backPlayBtn").addEventListener("click", () => {
+    state.screen = "play";
+    startTimer();
+    render();
+  });
+
+  document.getElementById("confirmVoteBtn").addEventListener("click", () => {
+    state.screen = "result";
+    playWhistle();
+    render();
+  });
+}
+
+function renderResult(app) {
+  const spyNames = state.spyIndices.map(i => state.players[i]);
+  let outcomeText = "Tur tamamlandı!";
+  let outcomeClass = "pill";
+
+  if (state.spyGuessedCorrect) {
+    outcomeText = "🕵️ Casus kelimeyi doğru tahmin etti — Casus Kazandı!";
+    outcomeClass = "pill pill-danger";
+  } else if (state.accusedIndex !== null) {
+    const accusedName = state.players[state.accusedIndex];
+    if (state.spyIndices.includes(state.accusedIndex)) {
+      outcomeText = `🎉 ${accusedName} yakalandı — Takım Kazandı!`;
+      outcomeClass = "pill";
+    } else {
+      outcomeText = `🕵️ ${accusedName} masumdu — Casus Kazandı!`;
+      outcomeClass = "pill pill-danger";
+    }
+  }
+
+  app.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Maç Sonucu — Tur #${state.roundNum}</span>
+        <span class="${outcomeClass}">${state.spyIndices.length} Casus</span>
+      </div>
+      <div class="info-banner"><strong>${esc(outcomeText)}</strong></div>
+      <div class="secret-card open" style="cursor:default;min-height:175px">
+        <div class="secret-eyebrow">GİZLİ KELİME (${esc(state.currentCat)})</div>
+        <div class="secret-main">⚽ ${esc(state.currentWord)}</div>
+        <div class="secret-sub" style="color:#fca5a5;font-weight:700;margin-top:12px">
+          🕵️ Casus: ${esc(spyNames.join(", "))}
+        </div>
+      </div>
+
+      ${!state.spyGuessedCorrect ? `
+        <button id="spyGuessBtn" class="btn btn-warn" style="margin-bottom:10px">
+          🎯 Casus Son Şansla Kelimeyi Bildi
+        </button>
+      ` : ""}
+
+      <div class="btn-grid">
+        <button id="newRoundBtn" class="btn btn-primary">🔄 Yeni Tur</button>
+        <button id="backSetupBtn" class="btn btn-secondary">⚙️ Ayarlar</button>
+      </div>
+    </div>
+  `;
+
+  const spyGuessBtn = document.getElementById("spyGuessBtn");
+  if (spyGuessBtn) {
+    spyGuessBtn.addEventListener("click", () => {
+      state.spyGuessedCorrect = true;
+      playBeep(300, 0.14);
+      render();
+    });
+  }
+
+  document.getElementById("newRoundBtn").addEventListener("click", () => {
+    state.roundNum += 1;
+    startSingleRound();
+  });
+
+  document.getElementById("backSetupBtn").addEventListener("click", () => {
+    state.screen = "setup";
+    render();
+  });
+}
+
+function renderMultiSeat(app) {
+  const shareUrl = window.location.origin + window.location.pathname + buildShareHash();
+  const starter = state.players[state.starterIndex];
+
+  let seatPanel = "";
+  if (state.selectedSeat === null) {
+    const seatBtns = state.players.map((p, idx) => `
+      <button class="suspect-btn" data-seat="${idx}">👤 ${esc(p)}</button>
+    `).join("");
+    seatPanel = `
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Kendi İsmini Seç</span>
+          <span class="pill">Tur #${state.roundNum}</span>
+        </div>
+        <p class="muted-note" style="margin-top:0;margin-bottom:10px">
+          Sadece kendi adına dokun ve gizli kartını gör!
+        </p>
+        <div class="suspect-grid">${seatBtns}</div>
+      </div>
+    `;
+  } else {
+    const myName = state.players[state.selectedSeat];
+    const isSpy = state.spyIndices.includes(state.selectedSeat);
+    let inner = `
+      <div class="secret-eyebrow">${esc(myName)}</div>
+      <div class="secret-main">👁️ GİZLİ</div>
+      <div class="secret-sub">Kartını açmak için dokun</div>
+    `;
+    if (state.seatCardOpen) {
+      if (isSpy) {
+        inner = `
+          <div class="secret-eyebrow">${esc(myName)} — ROLÜN</div>
+          <div class="secret-main">🕵️ CASUS!</div>
+          <div class="secret-sub">${state.spyHint
+            ? `İpucu — Kategori: <strong>${esc(state.currentCat)}</strong>`
+            : "İpucu kapalı — dikkatli dinle!"}</div>
+        `;
+      } else {
+        inner = `
+          <div class="secret-eyebrow">${esc(myName)} — GİZLİ KELİME</div>
+          <div class="secret-main">⚽ ${esc(state.currentWord)}</div>
+          <div class="secret-sub">Kategori: <strong>${esc(state.currentCat)}</strong></div>
+        `;
+      }
+    }
+    seatPanel = `
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Senin Kartın — Tur #${state.roundNum}</span>
+          <button id="changeSeatBtn" class="btn btn-secondary btn-sm">İsim Değiştir</button>
+        </div>
+        <div class="info-banner">🎙️ İlk soruyu soracak: <strong>${esc(starter)}</strong></div>
+        <div id="multiCard" class="secret-card ${state.seatCardOpen ? "open" : ""} ${state.seatCardOpen && isSpy ? "is-spy" : ""}">
+          ${inner}
+        </div>
+        <p class="muted-note">Gördükten sonra tekrar dokunup gizleyebilirsin.</p>
+      </div>
+    `;
+  }
+
+  app.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🔗 Çoklu Telefon Odası</span>
+        <span class="pill pill-warn">Tur #${state.roundNum}</span>
+      </div>
+      <div class="share-box">
+        <div class="muted-note" style="margin-top:0">ODA KODU</div>
+        <div class="room-code-big">${esc(state.roomCode)}</div>
+        <button id="copyLinkBtn" class="btn btn-primary">📋 Oda Linkini Kopyala (WhatsApp'tan Gönder)</button>
+      </div>
+      <div class="btn-grid">
+        <button id="multiNextRoundBtn" class="btn btn-secondary">🔄 Sonraki Tur (#${state.roundNum + 1})</button>
+        <button id="multiRevealBtn" class="btn btn-danger">🔍 Turu Açıkla</button>
+      </div>
+      <button id="multiBackBtn" class="btn btn-secondary" style="margin-top:8px;opacity:0.8">← Yeni Oda / Kurulum</button>
+    </div>
+    ${seatPanel}
+  `;
+
+  document.getElementById("copyLinkBtn").addEventListener("click", () => {
+    copyText(shareUrl, "Oda linki kopyalandı! WhatsApp'tan gönderebilirsin.");
+    playBeep(640, 0.08);
+  });
+
+  document.getElementById("multiNextRoundBtn").addEventListener("click", () => {
+    state.roundNum += 1;
+    applyMultiState();
+    try { history.replaceState(null, "", buildShareHash()); } catch (e) {}
+    showToast(`Tur #${state.roundNum} hazır! Yeni linki paylaşabilir veya herkes "Sonraki Tur"a basabilir.`);
+    playBeep(600, 0.08);
+    render();
+  });
+
+  document.getElementById("multiRevealBtn").addEventListener("click", () => {
+    state.accusedIndex = null;
+    state.spyGuessedCorrect = false;
+    state.screen = "result";
+    playWhistle();
+    render();
+  });
+
+  document.getElementById("multiBackBtn").addEventListener("click", () => {
+    try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
+    state.screen = "setup";
+    render();
+  });
+
+  app.querySelectorAll("[data-seat]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.selectedSeat = Number(btn.dataset.seat);
+      state.seatCardOpen = false;
+      playBeep(520, 0.06);
+      render();
+    });
+  });
+
+  const multiCard = document.getElementById("multiCard");
+  if (multiCard) {
+    multiCard.addEventListener("click", () => {
+      state.seatCardOpen = !state.seatCardOpen;
+      playBeep(state.seatCardOpen ? 620 : 420, 0.07);
+      render();
+    });
+  }
+
+  const changeSeatBtn = document.getElementById("changeSeatBtn");
+  if (changeSeatBtn) {
+    changeSeatBtn.addEventListener("click", () => {
+      state.selectedSeat = null;
+      state.seatCardOpen = false;
+      render();
+    });
+  }
+}
+
+// ============================================================================
+// ÜST BAR VE BAŞLANGIÇ OLAYLARI
+// ============================================================================
+document.getElementById("tabSingle").addEventListener("click", () => {
+  state.mode = "single";
+  playBeep(500, 0.05);
+  render();
+});
+
+document.getElementById("tabMulti").addEventListener("click", () => {
+  state.mode = "multi";
+  playBeep(560, 0.05);
+  render();
+});
+
+document.getElementById("soundBtn").addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  document.getElementById("soundBtn").textContent = soundEnabled ? "🔊" : "🔇";
+  if (soundEnabled) playBeep(600, 0.07);
+  showToast(soundEnabled ? "Ses efektleri açıldı." : "Ses efektleri kapatıldı.");
+});
+
+document.getElementById("rulesBtn").addEventListener("click", () => {
+  document.getElementById("rulesModal").classList.add("open");
+});
+
+document.getElementById("closeRulesBtn").addEventListener("click", () => {
+  document.getElementById("rulesModal").classList.remove("open");
+});
+
+document.getElementById("rulesModal").addEventListener("click", e => {
+  if (e.target.id === "rulesModal") {
+    document.getElementById("rulesModal").classList.remove("open");
+  }
+});
+
+window.addEventListener("hashchange", () => {
+  if (tryLoadFromHash()) render();
+});
+
+tryLoadFromHash();
+render();
+</script>
+</body>
+</html>
